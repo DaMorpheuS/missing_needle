@@ -1,0 +1,84 @@
+<Layouts.app flash={@flash} current_user={@current_user}>
+  <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold">Locations</h1>
+      <.link navigate={~p"/items"} class="btn btn-outline">
+        <.icon name="hero-cube" class="w-5 h-5" />
+        View Items
+      </.link>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Add New Location</h2>
+        <.form for={@form} id="location-form" phx-change="validate" phx-submit="save">
+          <.input
+            field={@form[:name]}
+            type="text"
+            label="Name"
+            placeholder="e.g., Room A, Cabinet B, Shelf 2"
+          />
+          <.input
+            field={@form[:parent_id]}
+            type="select"
+            label="Parent Location (optional)"
+            prompt="None (root location)"
+            options={location_options(@locations)}
+          />
+          <div class="flex justify-end mt-4">
+            <.button type="submit">Create Location</.button>
+          </div>
+        </.form>
+      </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Location Hierarchy</h2>
+        <div class="space-y-2">
+          <%= if @locations == [] do %>
+            <p class="text-base-content/60">No locations yet. Create your first location above!</p>
+          <% else %>
+            <%= for location <- @locations do %>
+              <Components.location_tree location={location} editing_location={@editing_location} />
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>
+
+<%= if @editing_location do %>
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" phx-click="cancel_edit">
+    <div class="card bg-base-100 shadow-2xl max-w-md w-full mx-4" phx-click-away="cancel_edit" onclick="event.stopPropagation()">
+      <div class="card-body">
+        <h2 class="card-title">Edit Location</h2>
+        <.form
+          for={@form}
+          id="edit-location-form"
+          phx-change="validate"
+          phx-submit="update"
+          phx-value-id={@editing_location}
+        >
+          <.input
+            field={@form[:name]}
+            type="text"
+            label="Name"
+          />
+          <.input
+            field={@form[:parent_id]}
+            type="select"
+            label="Parent Location (optional)"
+            prompt="None (root location)"
+            options={location_options(@locations, @editing_location)}
+          />
+          <div class="flex justify-end gap-2 mt-4">
+            <.button type="button" phx-click="cancel_edit" class="btn-ghost">Cancel</.button>
+            <.button type="submit">Update Location</.button>
+          </div>
+        </.form>
+      </div>
+    </div>
+  </div>
+<% end %>
